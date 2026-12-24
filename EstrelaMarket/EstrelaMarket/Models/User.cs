@@ -17,9 +17,9 @@ public partial class User
 
     public bool IsOwner { get; set; }
 
-    public DateOnly CreatedAt { get; set; }
+    public DateOnly CreatedAt { get; set; } = DateOnly.FromDateTime(DateTime.UtcNow);
 
-    public DateOnly UpdatedAt { get; set; }
+    public DateOnly UpdatedAt { get; set; } = DateOnly.FromDateTime(DateTime.UtcNow);
 
     public virtual ICollection<Order> Orders { get; set; } = new List<Order>();
 }

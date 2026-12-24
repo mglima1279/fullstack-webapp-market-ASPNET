@@ -15,7 +15,7 @@ public partial class Product
 
     public int StockQuantity { get; set; }
 
-    public DateOnly LastRestockedAt { get; set; }
+    public DateOnly LastRestockedAt { get; set; } = DateOnly.FromDateTime(DateTime.UtcNow);
 
     public virtual ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
 }
