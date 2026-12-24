@@ -118,6 +118,15 @@ public class UserController : Controller
 
         if (existingUser == null) return NotFound();
 
+        if (existingUser.IsOwner && User.FindFirstValue(ClaimTypes.NameIdentifier) != id.ToString())
+            return Forbid();
+
+        if (await _context.Users.AnyAsync(u => u.Login == model.Username && u.Id != id))
+        {
+            ModelState.AddModelError("", "Este login já existe");
+            return View(model);
+        }
+
         existingUser.Name = model.Name;
         existingUser.Login = model.Username;
         existingUser.IsAdmin = model.IsAdmin;
@@ -139,24 +148,27 @@ public class UserController : Controller
             .Include(u => u.Orders)
             .FirstOrDefaultAsync(u => u.Id == id);
 
-        if (existingUser == null)
-        {
-            return NotFound();
-        }
+        if (existingUser == null) return NotFound();
+
+        if (existingUser.IsOwner) return Forbid();
 
         return View(existingUser);
     }
 
     // POST: UserController/Delete/5
-    [HttpPost]
+    [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(int id, User model)
+    public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        if (!ModelState.IsValid) return View(model);
+        var existingUser = await _context.Users
+            .Include(u => u.Orders)
+            .FirstOrDefaultAsync(u => u.Id == id);
 
-        if (id != model.Id) return NotFound();
+        if (existingUser == null) return NotFound();
 
-        _context.Users.Remove(model);
+        if (existingUser.IsOwner) return Forbid();
+
+        _context.Users.Remove(existingUser);
         await _context.SaveChangesAsync();
 
         return RedirectToAction("Index");
