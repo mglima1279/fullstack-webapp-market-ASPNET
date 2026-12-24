@@ -41,13 +41,13 @@ public class AuthController : Controller
 
         if (existingUser == null)
         {
-            ModelState.AddModelError("", "Invalid Credentials");
+            ModelState.AddModelError("", "Usuário ou senha inválidos.");
             return View(model);
         }
 
         if (!_hashService.HashMatch(model.Password, existingUser.PasswordHash))
         {
-            ModelState.AddModelError("", "Invalid Credentials");
+            ModelState.AddModelError("", "Usuário ou senha inválidos.");
             return View(model);
         }
 
@@ -65,66 +65,6 @@ public class AuthController : Controller
             new ClaimsPrincipal(claimsIdentity));
 
         return RedirectToAction("Index", "Home");
-    }
-
-    [HttpGet]
-    public async Task<IActionResult> Register()
-    {
-        return View();
-    }
-
-    [Authorize(Roles = "Admin")]
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Register(RegisterDTO model)
-    {
-        if (!ModelState.IsValid) return View(model);
-
-        var existingUser = await _context.Users
-            .FirstOrDefaultAsync(u => u.Login == model.Username);
-
-        if (existingUser != null)
-        {
-            ModelState.AddModelError("", "Existing User");
-            return View(model);
-        }
-
-        if (model.Password != model.ConfirmPassword)
-        {
-            ModelState.AddModelError("", "Passwords Must Be Equal");
-            return View(model);
-        }
-
-        var newUser = model.ToUser();
-
-
-
-        _context.Users.Add(NewUser);
-
-        var NewAccount = new Account
-        {
-            UserNavigation = NewUser,
-            Balance = 0
-        };
-
-        _context.Accounts.Add(NewAccount);
-        await _context.SaveChangesAsync();
-
-        var claims = new List<Claim>
-            {
-                new Claim(ClaimTypes.NameIdentifier, NewUser.Id.ToString()),
-                new Claim(ClaimTypes.Name, NewUser.Name),
-                new Claim("Document", NewUser.Document),
-                new Claim("Email", NewUser.Email)
-            };
-
-        var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-
-        await HttpContext.SignInAsync(
-            CookieAuthenticationDefaults.AuthenticationScheme,
-            new ClaimsPrincipal(claimsIdentity));
-
-        return RedirectToAction("Index", "Transactions");
     }
 
     public async Task<IActionResult> Logout()

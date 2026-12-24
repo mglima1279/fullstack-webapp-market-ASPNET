@@ -9,6 +9,6 @@ public class BCryptService
 
     public string HashString(string txt)
     {
-        return BCrypt.Net.BCrypt.HashPassword(txt);
+        return BCrypt.Net.BCrypt.HashPassword(txt, 12);
     }
 }

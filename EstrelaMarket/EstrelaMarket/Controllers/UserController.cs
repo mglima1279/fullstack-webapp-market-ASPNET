@@ -68,7 +68,7 @@ public class UserController : Controller
 
         if (existingUser != null)
         {
-            ModelState.AddModelError("", "Existing User");
+            ModelState.AddModelError("", "Este login já existe");
             return View(model);
         }
 
