@@ -3,8 +3,10 @@ using EstrelaMarket.Models;
 using EstrelaMarket.Models.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace EstrelaMarket.Controllers;
 
@@ -21,7 +23,7 @@ public class UserController : Controller
     }
 
     // GET: UserController
-    public async Task<ActionResult> Index()
+    public async Task<IActionResult> Index()
     {
         var users = await _context.Users
             .AsNoTracking()
@@ -32,7 +34,7 @@ public class UserController : Controller
     }
 
     // GET: UserController/Details/5
-    public async Task<ActionResult> Details(int id)
+    public async Task<IActionResult> Details(int id)
     {
         var existingUser = await _context.Users
             .AsNoTracking()
@@ -48,7 +50,7 @@ public class UserController : Controller
     }
 
     // GET: UserController/Register
-    public ActionResult Register()
+    public IActionResult Register()
     {
         return View();
     }
@@ -56,22 +58,17 @@ public class UserController : Controller
     // POST: UserController/Register
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<ActionResult> Register(RegisterDTO model)
+    public async Task<IActionResult> Register(RegisterDTO model)
     {
         if (!ModelState.IsValid) return View(model);
 
         var existingUser = await _context.Users
+            .AsNoTracking()
             .FirstOrDefaultAsync(u => u.Login == model.Username);
 
         if (existingUser != null)
         {
             ModelState.AddModelError("", "Existing User");
-            return View(model);
-        }
-
-        if (model.Password != model.ConfirmPassword)
-        {
-            ModelState.AddModelError("", "Passwords Must Be Equal");
             return View(model);
         }
 
@@ -83,48 +80,85 @@ public class UserController : Controller
 
         await _context.SaveChangesAsync();
 
-        return
+        return RedirectToAction("Index");
     }
 
     // GET: UserController/Edit/5
-    public ActionResult Edit(int id)
+    public async Task<IActionResult> Edit(int id)
     {
-        return View();
+        var existingUser = await _context.Users
+            .AsNoTracking()
+            .Include(u => u.Orders)
+            .FirstOrDefaultAsync(u => u.Id == id);
+
+        if (existingUser == null)
+        {
+            return NotFound();
+        }
+
+        var editUserDTO = new EditUserDTO
+        {
+            Name = existingUser.Name,
+            Username = existingUser.Login,
+            IsAdmin = existingUser.IsAdmin
+        };
+
+        return View(editUserDTO);
     }
 
     // POST: UserController/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public ActionResult Edit(int id, IFormCollection collection)
+    public async Task<IActionResult> Edit(int id, EditUserDTO model)
     {
-        try
+        if (!ModelState.IsValid) return View(model);
+
+        var existingUser = await _context.Users
+            .FirstOrDefaultAsync(u => u.Id == id);
+
+        if (existingUser == null) return NotFound();
+
+        existingUser.Name = model.Name;
+        existingUser.Login = model.Username;
+        existingUser.IsAdmin = model.IsAdmin;
+        existingUser.UpdatedAt = DateOnly.FromDateTime(DateTime.UtcNow);
+
+        if (!string.IsNullOrEmpty(model.Password))
         {
-            return RedirectToAction(nameof(Index));
+            existingUser.PasswordHash = _hashService.HashString(model.Password);
         }
-        catch
-        {
-            return View();
-        }
+
+        await _context.SaveChangesAsync();
+        return RedirectToAction("Index");
     }
 
     // GET: UserController/Delete/5
-    public ActionResult Delete(int id)
+    public async Task<IActionResult> Delete(int id)
     {
-        return View();
+        var existingUser = await _context.Users
+            .Include(u => u.Orders)
+            .FirstOrDefaultAsync(u => u.Id == id);
+
+        if (existingUser == null)
+        {
+            return NotFound();
+        }
+
+        return View(existingUser);
     }
 
     // POST: UserController/Delete/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public ActionResult Delete(int id, IFormCollection collection)
+    public async Task<IActionResult> Delete(int id, User model)
     {
-        try
-        {
-            return RedirectToAction(nameof(Index));
-        }
-        catch
-        {
-            return View();
-        }
+        if (!ModelState.IsValid) return View(model);
+
+        if (id != model.Id) return NotFound();
+
+        _context.Users.Remove(model);
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction("Index");
     }
 }

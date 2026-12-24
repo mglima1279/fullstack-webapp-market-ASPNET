@@ -14,6 +14,8 @@ public class RegisterDTO
     public required string Password { get; set; }
 
     [Required, DataType(DataType.Password)]
+
+    [Compare(nameof(Password), ErrorMessage = "As senhas devem ser iguais.")]
     public required string ConfirmPassword { get; set; }
 
     [Required]
