@@ -14,7 +14,7 @@ public class RegisterDTO
     public required string Password { get; set; }
 
     [Required, DataType(DataType.Password)]
-    public required string SecondPassword { get; set; }
+    public required string ConfirmPassword { get; set; }
 
     [Required]
     public required bool IsAdmin { get; set; }
