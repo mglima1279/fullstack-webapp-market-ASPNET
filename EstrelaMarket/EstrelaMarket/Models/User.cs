@@ -13,13 +13,15 @@ public partial class User
 
     public string PasswordHash { get; set; } = null!;
 
-    public bool IsAdmin { get; set; }
+    public bool IsActive { get; set; } = true;
 
-    public bool IsOwner { get; set; }
+    public bool IsAdmin { get; set; } = false;
 
-    public DateOnly CreatedAt { get; set; }
+    public bool IsOwner { get; set; } = false;
 
-    public DateOnly UpdatedAt { get; set; }
+    public DateOnly CreatedAt { get; set; } = DateOnly.FromDateTime(DateTime.UtcNow);
+
+    public DateOnly UpdatedAt { get; set; } = DateOnly.FromDateTime(DateTime.UtcNow);
 
     public virtual ICollection<Order> Orders { get; set; } = new List<Order>();
 }

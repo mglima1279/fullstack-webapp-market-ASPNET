@@ -1,0 +1,36 @@
+@model EstrelaMarket.Models.User
+@{
+    ViewData["Title"] = "Detalhes do usuário";
+}
+
+<h1 class="h3 mb-3">@Model.Name</h1>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Login</dt>
+            <dd class="col-sm-9">@Model.Login</dd>
+            
+            <dt class="col-sm-3">Está ativo</dt>
+            <dd class="col-sm-9">@(Model.IsAdmin ? "Sim" : "Não")</dd>
+
+            <dt class="col-sm-3">Administrador</dt>
+            <dd class="col-sm-9">@(Model.IsAdmin ? "Sim" : "Não")</dd>
+
+            <dt class="col-sm-3">Dono</dt>
+            <dd class="col-sm-9">@(Model.IsOwner ? "Sim" : "Não")</dd>
+
+            <dt class="col-sm-3">Pedidos</dt>
+            <dd class="col-sm-9">@Model.Orders.Count</dd>
+
+            <dt class="col-sm-3">Criado em</dt>
+            <dd class="col-sm-9">@Model.CreatedAt.ToString("dd/MM/yyyy")</dd>
+
+            <dt class="col-sm-3">Atualizado em</dt>
+            <dd class="col-sm-9">@Model.UpdatedAt.ToString("dd/MM/yyyy")</dd>
+        </dl>
+    </div>
+</div>
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
+<a asp-action="Index" class="btn btn-outline-secondary">Voltar</a>
