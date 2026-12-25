@@ -13,6 +13,8 @@ public partial class User
 
     public string PasswordHash { get; set; } = null!;
 
+    public bool IsActive { get; set; } = true;
+
     public bool IsAdmin { get; set; } = false;
 
     public bool IsOwner { get; set; } = false;
