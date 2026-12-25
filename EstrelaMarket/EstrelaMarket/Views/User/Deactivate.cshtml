@@ -1,11 +1,11 @@
 @model EstrelaMarket.Models.User
 @{
-    ViewData["Title"] = "Excluir usuário";
+    ViewData["Title"] = "Desativar usuário";
 }
 
 <div class="row justify-content-center">
     <div class="col-12 col-md-8 col-lg-6">
-        <h1 class="h3 mb-3">Excluir usuário</h1>
+        <h1 class="h3 mb-3">Desativar usuário</h1>
 
         <div class="alert alert-danger">
             Tem certeza? Esta ação não pode ser desfeita.
@@ -22,14 +22,14 @@
             <dd class="col-sm-9">@Model.Orders.Count</dd>
         </dl>
 
-        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-            @if (!Model.IsOwner && Model.Orders.Count == 0)
+        <form asp-action="Deactivate" asp-route-id="@Model.Id" method="post">
+            @if (!Model.IsOwner)
             {
-                <button type="submit" class="btn btn-danger">Excluir</button>
+                <button type="submit" class="btn btn-danger">Desativar</button>
             }
             else
             {
-                <p class="text-muted">O dono e usuários com pedidos não podem ser excluídos.</p>
+                <p class="text-muted">O dono não pode ser desativado.</p>
             }
             <a asp-action="Index" class="btn btn-outline-secondary">Voltar</a>
         </form>

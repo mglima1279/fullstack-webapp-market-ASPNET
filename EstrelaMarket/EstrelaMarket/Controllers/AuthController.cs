@@ -51,6 +51,12 @@ public class AuthController : Controller
             return View(model);
         }
 
+        if (!existingUser.IsActive)
+        {
+            ModelState.AddModelError("", "Usuário ou senha inválidos.");
+            return View(model);
+        }
+
         var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, existingUser.Id.ToString()),

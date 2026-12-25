@@ -48,7 +48,14 @@
                         <a asp-action="Edit" asp-route-id="@user.Id" class="btn btn-sm btn-outline-primary">Editar</a>
                         @if (!user.IsOwner && user.Id.ToString() != User.FindFirstValue(ClaimTypes.NameIdentifier))
                         {
-                            <a asp-action="Delete" asp-route-id="@user.Id" class="btn btn-sm btn-outline-danger">Excluir</a>
+                            @if (user.IsActive)
+                            {
+                                <a asp-action="Deactivate" asp-route-id="@user.Id" class="btn btn-sm btn-outline-danger">Desativar</a>
+                            }
+                            else
+                            {
+                                <a asp-action="Reactivate" asp-route-id="@user.Id" class="btn btn-sm btn-outline-success">Reativar</a>
+                            }
                         }
                     </td>
                 </tr>

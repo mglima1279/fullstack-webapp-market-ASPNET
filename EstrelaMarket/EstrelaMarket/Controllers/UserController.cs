@@ -141,24 +141,26 @@ public class UserController : Controller
         return RedirectToAction("Index");
     }
 
-    // GET: UserController/Delete/5
-    public async Task<IActionResult> Delete(int id)
+    // GET: UserController/Deactivate/5
+    public async Task<IActionResult> Deactivate(int id)
     {
         var existingUser = await _context.Users
+            .AsNoTracking()
             .Include(u => u.Orders)
             .FirstOrDefaultAsync(u => u.Id == id);
 
         if (existingUser == null) return NotFound();
 
-        if (existingUser.IsOwner) return Forbid();
+        if (existingUser.IsOwner ||
+            User.FindFirstValue(ClaimTypes.NameIdentifier) == id.ToString()) return Forbid();
 
         return View(existingUser);
     }
 
-    // POST: UserController/Delete/5
-    [HttpPost, ActionName("Delete")]
+    // POST: UserController/Deactivate/5
+    [HttpPost, ActionName("Deactivate")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int id)
+    public async Task<IActionResult> DeactivateConfirmed(int id)
     {
         var existingUser = await _context.Users
             .Include(u => u.Orders)
@@ -166,9 +168,48 @@ public class UserController : Controller
 
         if (existingUser == null) return NotFound();
 
-        if (existingUser.IsOwner) return Forbid();
+        if (existingUser.IsOwner ||
+            User.FindFirstValue(ClaimTypes.NameIdentifier) == id.ToString()) return Forbid();
 
-        _context.Users.Remove(existingUser);
+        existingUser.IsActive = false;
+        existingUser.UpdatedAt = DateOnly.FromDateTime(DateTime.UtcNow);
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction("Index");
+    }
+
+    // GET: UserController/Reactivate/5
+    public async Task<IActionResult> Reactivate(int id)
+    {
+        var existingUser = await _context.Users
+            .AsNoTracking()
+            .Include(u => u.Orders)
+            .FirstOrDefaultAsync(u => u.Id == id);
+
+        if (existingUser == null) return NotFound();
+
+        if (existingUser.IsOwner ||
+            User.FindFirstValue(ClaimTypes.NameIdentifier) == id.ToString()) return Forbid();
+
+        return View(existingUser);
+    }
+
+    // POST: UserController/Reactivate/5
+    [HttpPost, ActionName("Reactivate")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ReactivateConfirmed(int id)
+    {
+        var existingUser = await _context.Users
+            .Include(u => u.Orders)
+            .FirstOrDefaultAsync(u => u.Id == id);
+
+        if (existingUser == null) return NotFound();
+
+        if (existingUser.IsOwner ||
+            User.FindFirstValue(ClaimTypes.NameIdentifier) == id.ToString()) return Forbid();
+
+        existingUser.IsActive = true;
+        existingUser.UpdatedAt = DateOnly.FromDateTime(DateTime.UtcNow);
         await _context.SaveChangesAsync();
 
         return RedirectToAction("Index");
