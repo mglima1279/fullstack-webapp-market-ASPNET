@@ -13,11 +13,10 @@ public class ProductDTO
      MaxLength(500, ErrorMessage = "Limite de 500 carácteres excedido.")]
     public string? Description { get; set; }
 
-    [Required,
-     DataType(DataType.Currency),
-     Range(0,
-        999999999999999999.99,
-        ErrorMessage = "Limite de valor carácteres excedido.")]
+    [Range(typeof(decimal), "0.01", "999999.99",
+    ParseLimitsInInvariantCulture = true,
+    ConvertValueInInvariantCulture = true,
+    ErrorMessage = "O preço deve ser maior que zero e menor que 1 milhão.")]
     public required decimal Price { get; set; }
 
     [Required,

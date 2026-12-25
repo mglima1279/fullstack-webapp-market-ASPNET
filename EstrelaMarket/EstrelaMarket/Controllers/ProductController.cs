@@ -20,24 +20,25 @@ public class ProductController : Controller
     // GET: Product
     public async Task<IActionResult> Index()
     {
-        var products = new List<Product>();
+        var query = _context.Products.AsNoTracking();
 
-        if (User.IsInRole("Admin"))
-        {
-            products = await _context.Products
-                .AsNoTracking()
-                .OrderByDescending(p=>p.IsActive)
-                .ThenBy(p=>p.Name)
-                .ToListAsync();
-        }
-        else
-        {
-            products = await _context.Products
-                .AsNoTracking()
-                .Where(p => p.IsActive)
-                .OrderBy(p=>p.Name)
-                .ToListAsync();
-        }
+        if (!User.IsInRole("Admin"))
+            query = query.Where(p => p.IsActive);
+
+        var products = await query
+            .OrderByDescending(p => p.IsActive)
+            .ThenBy(p => p.Name)
+            .Select(p => new ProductDetailsDTO
+            {
+                Id = p.Id,
+                Name = p.Name,
+                Price = p.Price,
+                StockQuantity = p.StockQuantity,
+                LastRestockedAt = p.LastRestockedAt,
+                IsActive = p.IsActive,
+                Sales = p.OrderItems.Sum(oi => oi.Amount)
+            })
+            .ToListAsync();
 
         return View(products);
     }
@@ -54,6 +55,11 @@ public class ProductController : Controller
             return NotFound();
         }
 
+        if (!existingProduct.IsActive && !User.IsInRole("Admin"))
+        {
+            return NotFound();
+        }
+
         int existingProductSales = await _context.OrderItems
             .AsNoTracking()
             .Where(oi => oi.ProductId == id)
@@ -61,6 +67,7 @@ public class ProductController : Controller
 
         var productDTO = new ProductDetailsDTO
         {
+            Id = existingProduct.Id,
             Name = existingProduct.Name,
             Description = existingProduct.Description,
             Price = existingProduct.Price,
@@ -148,7 +155,7 @@ public class ProductController : Controller
         existingProduct.Name = model.Name;
         existingProduct.Description = model.Description;
         existingProduct.Price = model.Price;
-        existingProduct.LastRestockedAt = existingProduct.StockQuantity < model.StockQuantity ? DateOnly.FromDateTime(DateTime.UtcNow) : existingProduct.LastRestockedAt
+        existingProduct.LastRestockedAt = existingProduct.StockQuantity < model.StockQuantity ? DateOnly.FromDateTime(DateTime.UtcNow) : existingProduct.LastRestockedAt;
         existingProduct.StockQuantity = model.StockQuantity;
 
         await _context.SaveChangesAsync();
@@ -166,7 +173,24 @@ public class ProductController : Controller
 
         if (existingProduct == null) return NotFound();
 
-        return View(existingProduct);
+        int existingProductSales = await _context.OrderItems
+            .AsNoTracking()
+            .Where(oi => oi.ProductId == id)
+            .SumAsync(oi => oi.Amount);
+
+        var productDTO = new ProductDetailsDTO
+        {
+            Id = existingProduct.Id,
+            Name = existingProduct.Name,
+            Description = existingProduct.Description,
+            Price = existingProduct.Price,
+            StockQuantity = existingProduct.StockQuantity,
+            LastRestockedAt = existingProduct.LastRestockedAt,
+            IsActive = existingProduct.IsActive,
+            Sales = existingProductSales
+        };
+
+        return View(productDTO);
     }
 
     // POST: Product/Deactivate/5
@@ -196,7 +220,24 @@ public class ProductController : Controller
 
         if (existingProduct == null) return NotFound();
 
-        return View(existingProduct);
+        int existingProductSales = await _context.OrderItems
+            .AsNoTracking()
+            .Where(oi => oi.ProductId == id)
+            .SumAsync(oi => oi.Amount);
+
+        var productDTO = new ProductDetailsDTO
+        {
+            Id = existingProduct.Id,
+            Name = existingProduct.Name,
+            Description = existingProduct.Description,
+            Price = existingProduct.Price,
+            StockQuantity = existingProduct.StockQuantity,
+            LastRestockedAt = existingProduct.LastRestockedAt,
+            IsActive = existingProduct.IsActive,
+            Sales = existingProductSales
+        };
+
+        return View(productDTO);
     }
 
     // POST: Product/Reactivate/5

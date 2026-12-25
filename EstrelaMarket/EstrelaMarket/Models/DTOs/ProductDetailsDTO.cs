@@ -2,9 +2,11 @@
 
 public class ProductDetailsDTO
 {
+    public int Id { get; set; }
+
     public string Name { get; set; } = "Não identificado";
 
-    public string? Description { get; set; } = "Sem descrição";
+    public string? Description { get; set; }
 
     public decimal Price { get; set; }
 
