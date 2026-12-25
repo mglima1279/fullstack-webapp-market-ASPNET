@@ -22,7 +22,7 @@ public class UserController : Controller
         _hashService = new BCryptService();
     }
 
-    // GET: UserController
+    // GET: User
     public async Task<IActionResult> Index()
     {
         var users = await _context.Users
@@ -33,7 +33,7 @@ public class UserController : Controller
         return View(users);
     }
 
-    // GET: UserController/Details/5
+    // GET: User/Details/5
     public async Task<IActionResult> Details(int id)
     {
         var existingUser = await _context.Users
@@ -49,13 +49,13 @@ public class UserController : Controller
         return View(existingUser);
     }
 
-    // GET: UserController/Register
+    // GET: User/Register
     public IActionResult Register()
     {
         return View();
     }
 
-    // POST: UserController/Register
+    // POST: User/Register
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(RegisterDTO model)
@@ -83,7 +83,7 @@ public class UserController : Controller
         return RedirectToAction("Index");
     }
 
-    // GET: UserController/Edit/5
+    // GET: User/Edit/5
     public async Task<IActionResult> Edit(int id)
     {
         var existingUser = await _context.Users
@@ -106,7 +106,7 @@ public class UserController : Controller
         return View(editUserDTO);
     }
 
-    // POST: UserController/Edit/5
+    // POST: User/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, EditUserDTO model)
@@ -141,7 +141,7 @@ public class UserController : Controller
         return RedirectToAction("Index");
     }
 
-    // GET: UserController/Deactivate/5
+    // GET: User/Deactivate/5
     public async Task<IActionResult> Deactivate(int id)
     {
         var existingUser = await _context.Users
@@ -157,7 +157,7 @@ public class UserController : Controller
         return View(existingUser);
     }
 
-    // POST: UserController/Deactivate/5
+    // POST: User/Deactivate/5
     [HttpPost, ActionName("Deactivate")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeactivateConfirmed(int id)
@@ -178,7 +178,7 @@ public class UserController : Controller
         return RedirectToAction("Index");
     }
 
-    // GET: UserController/Reactivate/5
+    // GET: User/Reactivate/5
     public async Task<IActionResult> Reactivate(int id)
     {
         var existingUser = await _context.Users
@@ -194,7 +194,7 @@ public class UserController : Controller
         return View(existingUser);
     }
 
-    // POST: UserController/Reactivate/5
+    // POST: User/Reactivate/5
     [HttpPost, ActionName("Reactivate")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ReactivateConfirmed(int id)

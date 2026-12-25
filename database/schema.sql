@@ -30,6 +30,7 @@ CREATE TABLE [dbo].[Products] (
     [Price] DECIMAL(18, 2) NOT NULL,
     [StockQuantity] INT NOT NULL,
     [LastRestockedAt] DATE NOT NULL,
+    [IsActive] BIT NOT NULL CONSTRAINT [DF_Products_IsActive] DEFAULT (1),
 
     CONSTRAINT [PK_Products] PRIMARY KEY CLUSTERED ([Id] ASC)
 );

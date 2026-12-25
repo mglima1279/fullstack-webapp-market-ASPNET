@@ -17,5 +17,7 @@ public partial class Product
 
     public DateOnly LastRestockedAt { get; set; } = DateOnly.FromDateTime(DateTime.UtcNow);
 
+    public bool IsActive { get; set; } = true;
+
     public virtual ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
 }
