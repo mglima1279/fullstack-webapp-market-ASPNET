@@ -18,13 +18,39 @@ public class ProductController : Controller
     // GET: Product
     public async Task<IActionResult> Index()
     {
-        throw new NotImplementedException();
+        var products = new List<Product>();
+
+        if (User.IsInRole("Admin"))
+        {
+            products = await _context.Products
+                .AsNoTracking()
+                .OrderBy(p=>p.IsActive)
+                .ToListAsync();
+        }
+        else
+        {
+            products = await _context.Products
+                .AsNoTracking()
+                .Where(p => p.IsActive)
+                .ToListAsync();
+        }
+
+        return View(products);
     }
 
     // GET: Product/Details/5
     public async Task<IActionResult> Details(int? id)
     {
-        throw new NotImplementedException();
+        var existingProduct = await _context.Products
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p=>p.Id == id);
+
+        if(existingProduct == null)
+        {
+            return NotFound();
+        }
+
+        return View(existingProduct);
     }
 
     // GET: Product/Create
