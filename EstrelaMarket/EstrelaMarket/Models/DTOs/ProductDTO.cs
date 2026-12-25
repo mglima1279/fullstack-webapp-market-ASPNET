@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace EstrelaMarket.Models.DTOs;
 
-public class RegisterProductDTO
+public class ProductDTO
 {
     [Required,
      MaxLength(45, ErrorMessage = "Limite de 45 carácteres excedido.")]

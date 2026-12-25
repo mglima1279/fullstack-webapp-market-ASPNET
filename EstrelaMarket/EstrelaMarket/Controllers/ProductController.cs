@@ -84,22 +84,19 @@ public class ProductController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Register(RegisterProductDTO model)
+    public async Task<IActionResult> Register(ProductDTO model)
     {
-        if (!ModelState.IsValid)
-        {
-            return View(model);
-        }
+        if (!ModelState.IsValid) return View(model);
 
         if (model.Price < 0 || model.StockQuantity < 0)
         {
             ModelState.AddModelError("", "Valores não podem ser negativos");
-            return ValidationProblem(ModelState);
+            return View(model);
         }
 
         var newProduct = model.toProduct();
 
-        _context.Add(newProduct);
+        _context.Products.Add(newProduct);
         await _context.SaveChangesAsync();
 
         return RedirectToAction("Details", new { id = newProduct.Id });
@@ -109,23 +106,67 @@ public class ProductController : Controller
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Edit(int? id)
     {
-        throw new NotImplementedException();
+        var existingProduct = await _context.Products
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Id == id);
+
+        if (existingProduct == null)
+        {
+            return NotFound();
+        }
+
+        var editProductDTO = new ProductDTO
+        {
+            Name = existingProduct.Name,
+            Description = existingProduct.Description,
+            Price = existingProduct.Price,
+            StockQuantity = existingProduct.StockQuantity
+        };
+
+        return View(editProductDTO);
     }
 
     // POST: Product/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Edit(int id, Object model)
+    public async Task<IActionResult> Edit(int id, ProductDTO model)
     {
-        throw new NotImplementedException();
+        if (!ModelState.IsValid) return View(model);
+
+        var existingProduct = await _context.Products
+            .FirstOrDefaultAsync(u => u.Id == id);
+
+        if (existingProduct == null) return NotFound();
+
+        if (model.Price < 0 || model.StockQuantity < 0)
+        {
+            ModelState.AddModelError("", "Valores não podem ser negativos");
+            return View(model);
+        }
+
+        existingProduct.Name = model.Name;
+        existingProduct.Description = model.Description;
+        existingProduct.Price = model.Price;
+        existingProduct.LastRestockedAt = existingProduct.StockQuantity < model.StockQuantity ? DateOnly.FromDateTime(DateTime.UtcNow) : existingProduct.LastRestockedAt
+        existingProduct.StockQuantity = model.StockQuantity;
+
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction("Details", new { id = existingProduct.Id });
     }
 
     // GET: Product/Deactivate/5
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Deactivate(int id)
     {
-        throw new NotImplementedException();
+        var existingProduct = await _context.Products
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Id == id);
+
+        if (existingProduct == null) return NotFound();
+
+        return View(existingProduct);
     }
 
     // POST: Product/Deactivate/5
@@ -134,14 +175,28 @@ public class ProductController : Controller
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeactivateConfirmed(int id)
     {
-        throw new NotImplementedException();
+        var existingUser = await _context.Products
+            .FirstOrDefaultAsync(u => u.Id == id);
+
+        if (existingUser == null) return NotFound();
+
+        existingUser.IsActive = false;
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction("Index");
     }
 
     // GET: Product/Reactivate/5
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Reactivate(int id)
     {
-        throw new NotImplementedException();
+        var existingProduct = await _context.Products
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Id == id);
+
+        if (existingProduct == null) return NotFound();
+
+        return View(existingProduct);
     }
 
     // POST: Product/Reactivate/5
@@ -150,6 +205,14 @@ public class ProductController : Controller
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> ReactivateConfirmed(int id)
     {
-        throw new NotImplementedException();
+        var existingUser = await _context.Products
+            .FirstOrDefaultAsync(u => u.Id == id);
+
+        if (existingUser == null) return NotFound();
+
+        existingUser.IsActive = true;
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction("Index");
     }
 }
