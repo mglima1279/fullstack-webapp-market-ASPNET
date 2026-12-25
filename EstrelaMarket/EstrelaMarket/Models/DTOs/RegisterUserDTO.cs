@@ -2,7 +2,7 @@
 
 namespace EstrelaMarket.Models.DTOs;
 
-public class RegisterDTO
+public class RegisterUserDTO
 {
     [Required, MaxLength(45, ErrorMessage = "Limite de 45 carácteres excedido.")]
     public required string Name { get; set; }

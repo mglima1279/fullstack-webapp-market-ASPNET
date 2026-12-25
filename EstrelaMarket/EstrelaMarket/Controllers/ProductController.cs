@@ -1,4 +1,5 @@
 ﻿using EstrelaMarket.Models;
+using EstrelaMarket.Models.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,7 @@ using System.Security.Claims;
 
 namespace EstrelaMarket.Controllers;
 
+[Authorize]
 public class ProductController : Controller
 {
     private readonly DbMarketContext _context;
@@ -24,7 +26,8 @@ public class ProductController : Controller
         {
             products = await _context.Products
                 .AsNoTracking()
-                .OrderBy(p=>p.IsActive)
+                .OrderByDescending(p=>p.IsActive)
+                .ThenBy(p=>p.Name)
                 .ToListAsync();
         }
         else
@@ -32,6 +35,7 @@ public class ProductController : Controller
             products = await _context.Products
                 .AsNoTracking()
                 .Where(p => p.IsActive)
+                .OrderBy(p=>p.Name)
                 .ToListAsync();
         }
 
@@ -50,23 +54,55 @@ public class ProductController : Controller
             return NotFound();
         }
 
-        return View(existingProduct);
+        int existingProductSales = await _context.OrderItems
+            .AsNoTracking()
+            .Where(oi => oi.ProductId == id)
+            .SumAsync(oi => oi.Amount);
+
+        var productDTO = new ProductDetailsDTO
+        {
+            Name = existingProduct.Name,
+            Description = existingProduct.Description,
+            Price = existingProduct.Price,
+            StockQuantity = existingProduct.StockQuantity,
+            LastRestockedAt = existingProduct.LastRestockedAt,
+            IsActive = existingProduct.IsActive,
+            Sales = existingProductSales
+        };
+
+        return View(productDTO);
     }
 
     // GET: Product/Create
     [Authorize(Roles = "Admin")]
-    public IActionResult Register()
+    public async Task<IActionResult> Register()
     {
-        throw new NotImplementedException();
+        return View();
     }
 
     // POST: Product/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Register(Object model)
+    public async Task<IActionResult> Register(RegisterProductDTO model)
     {
-        throw new NotImplementedException();
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        if (model.Price < 0 || model.StockQuantity < 0)
+        {
+            ModelState.AddModelError("", "Valores não podem ser negativos");
+            return ValidationProblem(ModelState);
+        }
+
+        var newProduct = model.toProduct();
+
+        _context.Add(newProduct);
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction("Details", new { id = newProduct.Id });
     }
 
     // GET: Product/Edit/5

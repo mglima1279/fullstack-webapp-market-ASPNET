@@ -58,7 +58,7 @@ public class UserController : Controller
     // POST: User/Register
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Register(RegisterDTO model)
+    public async Task<IActionResult> Register(RegisterUserDTO model)
     {
         if (!ModelState.IsValid) return View(model);
 
@@ -80,7 +80,7 @@ public class UserController : Controller
 
         await _context.SaveChangesAsync();
 
-        return RedirectToAction("Index");
+        return RedirectToAction("Details", new { id = newUser.Id });
     }
 
     // GET: User/Edit/5
