@@ -60,18 +60,3 @@ CREATE TABLE [dbo].[OrderItems] (
     CONSTRAINT [UQ_OrderItems_Product_Order] UNIQUE NONCLUSTERED ([ProductId] ASC, [OrderId] ASC)
 );
 GO
-
-IF NOT EXISTS (SELECT * FROM [dbo].[Users] WHERE [Login] = 'antonio')
-BEGIN
-    INSERT INTO [Users] ([Name], [Login], [PasswordHash], [IsAdmin], [IsOwner], [CreatedAt], [UpdatedAt])
-    VALUES (
-        'Antonio',
-        'antonio',
-        '$2a$07$LmW5bXFfuAyyHRUDWLl78u3ovb7NvWW38/bBKRswk.dqRBuLNeKI.', --1234 HASH
-        1,
-        1,
-        CAST(GETDATE() AS DATE),
-        CAST(GETDATE() AS DATE)
-    );
-END
-GO

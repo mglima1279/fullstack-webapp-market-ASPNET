@@ -1,0 +1,170 @@
+﻿@model EstrelaMarket.Models.SaleViewModel
+
+@{
+    ViewData["Title"] = "Caixa";
+    var ptBR = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
+}
+
+<div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">Caixa</h1>
+    <p class="text-muted mb-0">Registre os produtos da venda</p>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">
+        <i class="bi bi-check-circle me-2"></i>@success
+    </div>
+}
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">
+        <i class="bi bi-exclamation-triangle me-2"></i>@error
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body p-4">
+                <form asp-action="Index" method="get">
+                    <label for="Search" class="form-label fw-semibold">Adicionar produto à venda</label>
+
+                    <div class="input-group input-group-lg">
+                        <input type="text" id="Search" name="Search" value="@Model.Search"
+                               class="form-control" placeholder="Código ou nome do produto..."
+                               autocomplete="off" autofocus />
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search me-1"></i> Pesquisar
+                        </button>
+                    </div>
+                </form>
+
+                @if (Model.SearchItems.Any())
+                {
+                    <div class="list-group mt-4">
+                        @foreach (var item in Model.SearchItems)
+                        {
+                            <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                <div>
+                                    <div class="fw-semibold">@item.Name</div>
+                                    <div class="text-muted small">Código: @item.Id</div>
+                                    <div class="text-success fw-semibold">@item.Price.ToString("C", ptBR)</div>
+                                </div>
+
+                                <form asp-action="AddItem" method="post">
+                                    <input type="hidden" name="productId" value="@item.Id" />
+                                    <button type="submit" class="btn btn-outline-primary">
+                                        <i class="bi bi-plus-lg me-1"></i> Adicionar
+                                    </button>
+                                </form>
+                            </div>
+                        }
+                    </div>
+                }
+                else if (!string.IsNullOrWhiteSpace(Model.Search))
+                {
+                    <div class="alert alert-warning mt-3 mb-0">
+                        <i class="bi bi-exclamation-circle me-2"></i>Nenhum produto encontrado.
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h2 class="h5 fw-bold mb-0">Produtos da venda</h2>
+                <span class="badge bg-secondary">@Model.Items.Count produto(s)</span>
+            </div>
+
+            <div class="card-body p-0">
+                @if (Model.Items.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Produto</th>
+                                    <th>Preço unitário</th>
+                                    <th style="width: 170px;">Quantidade</th>
+                                    <th>Subtotal</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Items)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">@item.Name</div>
+                                            <small class="text-muted">Código: @item.Id</small>
+                                        </td>
+                                        <td>@item.Price.ToString("C", ptBR)</td>
+                                        <td>
+                                            <form asp-action="UpdateItem" method="post" class="d-flex gap-1">
+                                                <input type="hidden" name="productId" value="@item.Id" />
+                                                <input type="number" name="quantity" value="@item.Quantity"
+                                                       min="1" required class="form-control"
+                                                       aria-label="Quantidade de @item.Name" />
+                                                <button type="submit" class="btn btn-outline-secondary" title="Atualizar quantidade">
+                                                    <i class="bi bi-check-lg"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                        <td class="fw-semibold">@((item.Price * item.Quantity).ToString("C", ptBR))</td>
+                                        <td>
+                                            <form asp-action="RemoveItem" method="post">
+                                                <input type="hidden" name="productId" value="@item.Id" />
+                                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Remover produto">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-cart3 text-muted fs-1"></i>
+                        <h3 class="h6 mt-3 fw-semibold">Nenhum produto adicionado</h3>
+                        <p class="text-muted mb-0">Pesquise um produto para começar uma venda.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 sticky-top" style="top: 20px;">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-4">Resumo da venda</h2>
+
+                <hr />
+
+                <span class="text-muted">Valor total</span>
+                <p class="h2 fw-bold text-success mt-2 mb-4">@Model.Total.ToString("C", ptBR)</p>
+
+                <form asp-action="Finalize" method="post">
+                    <button type="submit" class="btn btn-success btn-lg w-100 mb-3"
+                            disabled="@(!Model.Items.Any())">
+                        <i class="bi bi-check-circle me-2"></i>Finalizar venda
+                    </button>
+                </form>
+
+                <form asp-action="Cancel" method="post"
+                      onsubmit="return confirm('Deseja realmente cancelar esta venda?')">
+                    <button type="submit" class="btn btn-outline-danger w-100"
+                            disabled="@(!Model.Items.Any())">
+                        <i class="bi bi-x-circle me-2"></i>Cancelar venda
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

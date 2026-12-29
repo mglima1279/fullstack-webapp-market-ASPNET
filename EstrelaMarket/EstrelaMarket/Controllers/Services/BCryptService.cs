@@ -1,6 +1,6 @@
 ﻿namespace EstrelaMarket.Controllers.Services;
 
-public class BCryptService
+public class BCryptService : IHashService
 {
     public bool HashMatch(string raw, string hash)
     {
