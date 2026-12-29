@@ -17,7 +17,7 @@ public class ProductService : IProductService
         var termo = searchTerm?.Trim() ?? string.Empty;
         var isNumeric = int.TryParse(termo, out var searchId);
 
-        var query = _context.Products.AsNoTracking();
+        var query = _context.Products.AsNoTracking().Where(p => p.IsActive && p.StockQuantity>0);
 
         if (!string.IsNullOrEmpty(termo))
         {

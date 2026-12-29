@@ -55,7 +55,7 @@
                                 </div>
 
                                 <form asp-action="AddItem" method="post">
-                                    <input type="hidden" name="productId" value="@item.Id" />
+                                    <input type="hidden" name="id" value="@item.Id" />
                                     <button type="submit" class="btn btn-outline-primary">
                                         <i class="bi bi-plus-lg me-1"></i> Adicionar
                                     </button>
@@ -104,8 +104,8 @@
                                         <td>@item.Price.ToString("C", ptBR)</td>
                                         <td>
                                             <form asp-action="UpdateItem" method="post" class="d-flex gap-1">
-                                                <input type="hidden" name="productId" value="@item.Id" />
-                                                <input type="number" name="quantity" value="@item.Quantity"
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <input onchange="" type="number" name="quantity" value="@item.Quantity"
                                                        min="1" required class="form-control"
                                                        aria-label="Quantidade de @item.Name" />
                                                 <button type="submit" class="btn btn-outline-secondary" title="Atualizar quantidade">
@@ -116,7 +116,7 @@
                                         <td class="fw-semibold">@((item.Price * item.Quantity).ToString("C", ptBR))</td>
                                         <td>
                                             <form asp-action="RemoveItem" method="post">
-                                                <input type="hidden" name="productId" value="@item.Id" />
+                                                <input type="hidden" name="id" value="@item.Id" />
                                                 <button type="submit" class="btn btn-outline-danger btn-sm" title="Remover produto">
                                                     <i class="bi bi-trash"></i>
                                                 </button>
