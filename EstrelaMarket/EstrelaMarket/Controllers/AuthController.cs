@@ -13,12 +13,12 @@ namespace EstrelaMarket.Controllers;
 [AllowAnonymous]
 public class AuthController : Controller
 {
-    private readonly BCryptService _hashService;
+    private readonly IHashService _hashService;
     private readonly DbMarketContext _context;
 
-    public AuthController(DbMarketContext context)
+    public AuthController(DbMarketContext context, IHashService hashService)
     {
-        _hashService = new BCryptService();
+        _hashService = hashService;
         _context = context;
     }
 
@@ -27,7 +27,7 @@ public class AuthController : Controller
     {
         if (User.Identity != null && User.Identity.IsAuthenticated)
         {
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Sale");
         }
         return View();
     }
@@ -70,7 +70,7 @@ public class AuthController : Controller
             CookieAuthenticationDefaults.AuthenticationScheme,
             new ClaimsPrincipal(claimsIdentity));
 
-        return RedirectToAction("Index", "Home");
+        return RedirectToAction("Index", "Sale");
     }
 
     public async Task<IActionResult> Logout()

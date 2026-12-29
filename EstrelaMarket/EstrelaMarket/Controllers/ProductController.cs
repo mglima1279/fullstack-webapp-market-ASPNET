@@ -1,4 +1,5 @@
-﻿using EstrelaMarket.Models;
+﻿using EstrelaMarket.Controllers.Services;
+using EstrelaMarket.Models;
 using EstrelaMarket.Models.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,10 +12,12 @@ namespace EstrelaMarket.Controllers;
 public class ProductController : Controller
 {
     private readonly DbMarketContext _context;
+    private readonly IProductService _productService;
 
-    public ProductController(DbMarketContext context)
+    public ProductController(DbMarketContext context, IProductService productService)
     {
         _context = context;
+        _productService = productService;
     }
 
     // GET: Product
