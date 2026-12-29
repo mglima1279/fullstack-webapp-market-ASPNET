@@ -1,0 +1,123 @@
+﻿@model EstrelaMarket.Models.OrderViewModel
+
+@{
+    ViewData["Title"] = "Vendas";
+    var ptBR = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Pedidos</h1>
+
+    <span class="badge bg-primary fs-6">
+        @Model.Items.Count pedido(s)
+    </span>
+</div>
+
+<!-- Pesquisa -->
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+
+        <form asp-action="Index" method="get">
+            <label asp-for="Search" class="form-label fw-semibold">
+                Pesquisar pedidos
+            </label>
+
+            <div class="input-group">
+                <input asp-for="Search"
+                       class="form-control"
+                       placeholder="Digite o ID, nome ou login do funcionário..." />
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search me-1"></i>
+                    Pesquisar
+                </button>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Search))
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-lg me-1"></i>
+                        Limpar
+                    </a>
+                }
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<!-- Listagem -->
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Funcionário responsável</th>
+                <th>Data</th>
+                <th>Itens</th>
+                <th>Valor total</th>
+                <th class="text-end">Ações</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var order in Model.Items)
+            {
+                <tr>
+                    <td>
+                        <strong>#@order.Id</strong>
+                    </td>
+
+                    <td>
+                        <div>@order.AuthorizingUser.Name</div>
+                        <small class="text-muted">
+                            @@@order.AuthorizingUser.Login
+                        </small>
+                    </td>
+
+                    <td>
+                        @order.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                    </td>
+
+                    <td>
+                        @order.OrderItems.Count
+                    </td>
+
+                    <td class="fw-semibold">
+                        @order.TotalAmount.ToString("C", ptBR)
+                    </td>
+
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Details"
+                           asp-route-id="@order.Id"
+                           class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-eye me-1"></i>
+                            Detalhes
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+
+    </table>
+</div>
+
+@if (!Model.Items.Any())
+{
+    <div class="text-center py-5">
+        <i class="bi bi-receipt text-muted" style="font-size: 3rem;"></i>
+
+        <h5 class="mt-3">Nenhum pedido encontrado</h5>
+
+        <p class="text-muted mb-0">
+            @if (!string.IsNullOrWhiteSpace(Model.Search))
+            {
+                <span>Não encontramos pedidos correspondentes à sua pesquisa.</span>
+            }
+            else
+            {
+                <span>Ainda não existem pedidos registrados.</span>
+            }
+        </p>
+    </div>
+}

@@ -14,22 +14,22 @@ public class ProductService : IProductService
 
     public async Task<List<CartItemDTO>> SearchProductsAsync(string? searchTerm, int limit = 20)
     {
-        var termo = searchTerm?.Trim() ?? string.Empty;
-        var isNumeric = int.TryParse(termo, out var searchId);
+        var term = searchTerm?.Trim() ?? string.Empty;
+        var isNumeric = int.TryParse(term, out var searchId);
 
         var query = _context.Products.AsNoTracking().Where(p => p.IsActive && p.StockQuantity>0);
 
-        if (!string.IsNullOrEmpty(termo))
+        if (!string.IsNullOrEmpty(term))
         {
             query = query.Where(p =>
-                p.Name.Contains(termo) ||
-                (isNumeric && p.Id.ToString().StartsWith(termo)));
+                p.Name.Contains(term) ||
+                (isNumeric && p.Id.ToString().StartsWith(term)));
         }
 
         return await query
             .OrderBy(p => isNumeric && p.Id == searchId ? 0 : 1)
-            .ThenBy(p => isNumeric && p.Id.ToString().StartsWith(termo) ? 0 : 1)
-            .ThenBy(p => p.Name.StartsWith(termo) ? 0 : 1)
+            .ThenBy(p => isNumeric && p.Id.ToString().StartsWith(term) ? 0 : 1)
+            .ThenBy(p => p.Name.StartsWith(term) ? 0 : 1)
             .ThenBy(p => p.Name)
             .Select(p => new CartItemDTO
             {
