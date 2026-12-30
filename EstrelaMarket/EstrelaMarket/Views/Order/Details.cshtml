@@ -1,0 +1,118 @@
+﻿
+@model EstrelaMarket.Models.DTOs.OrderDTO
+
+@{
+    ViewData["Title"] = "Detalhes da venda";
+    var ptBR = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Pedido #@Model.Id</h1>
+
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>
+        Voltar
+    </a>
+</div>
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header bg-white">
+        <h5 class="mb-0">Informações da venda</h5>
+    </div>
+
+    <div class="card-body">
+
+        <dl class="row mb-0">
+
+            <dt class="col-sm-3">Código</dt>
+            <dd class="col-sm-9">#@Model.Id</dd>
+
+            <dt class="col-sm-3">Data da compra</dt>
+            <dd class="col-sm-9">
+                @Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")
+            </dd>
+
+            <dt class="col-sm-3">Funcionário responsável</dt>
+            <dd class="col-sm-9">@Model.AuthorizingUser.Name</dd>
+
+            <dt class="col-sm-3">Login</dt>
+            <dd class="col-sm-9">@@@Model.AuthorizingUser.Login</dd>
+
+            <dt class="col-sm-3">Quantidade de itens</dt>
+            <dd class="col-sm-9">@Model.OrderItems.Count</dd>
+
+        </dl>
+
+    </div>
+</div>
+
+<div class="card shadow-sm mb-3">
+
+    <div class="card-header bg-white">
+        <h5 class="mb-0">Produtos vendidos</h5>
+    </div>
+
+    <div class="card-body p-0">
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Quantidade</th>
+                        <th>Preço unitário</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in Model.OrderItems)
+                    {
+                        <tr>
+                            <td>
+                                <div>
+                                    <strong>@item.Product!.Name</strong>
+                                    <small class="text-muted d-block">
+                                        Código: @item.ProductId
+                                    </small>
+                                </div>
+                            </td>
+
+                            <td>@item.Amount</td>
+
+                            <td>
+                                @item.UnitPrice.ToString("C", ptBR)
+                            </td>
+
+                            <td class="fw-semibold">
+                                @((item.Amount * item.UnitPrice).ToString("C", ptBR))
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+    <div class="card-footer bg-white py-3">
+
+        <div class="d-flex justify-content-between align-items-center">
+            <span class="fw-semibold fs-5">Total da venda</span>
+
+            <span class="fw-bold fs-4 text-success">
+                @Model.TotalAmount.ToString("C", ptBR)
+            </span>
+        </div>
+
+    </div>
+
+</div>
+
+<a asp-action="Index" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>
+    Voltar para pedidos
+</a>

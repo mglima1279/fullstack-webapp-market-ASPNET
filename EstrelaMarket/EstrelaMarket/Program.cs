@@ -10,6 +10,7 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddScoped<IHashService, BCryptService>();
 builder.Services.AddScoped<IProductService, ProductService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
 
 var connStr = builder.Configuration.GetConnectionString("Default");
 builder.Services.AddDbContext<DbMarketContext>(options =>
