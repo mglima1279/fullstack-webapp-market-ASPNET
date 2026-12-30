@@ -12,6 +12,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<IHashService, BCryptService>();
 builder.Services.AddScoped<ISearchService<OrderDTO>, OrderService>();
 builder.Services.AddScoped<ISearchService<User>, UserService>();
+builder.Services.AddScoped<ProductService>();
 
 var connStr = builder.Configuration.GetConnectionString("Default");
 builder.Services.AddDbContext<DbMarketContext>(options =>

@@ -33,6 +33,7 @@ public class UserService : ISearchService<User>
 
             q => q
                 .OrderBy(u => isNumeric && u.Id == searchId ? 0 : 1)
+                .ThenByDescending(u=>u.IsActive)
                 .ThenBy(u => u.Name.StartsWith(term) ? 0 : 1)
                 .ThenBy(u => u.Login.StartsWith(term) ? 0 : 1)
                 .ThenBy(u => u.Name),
