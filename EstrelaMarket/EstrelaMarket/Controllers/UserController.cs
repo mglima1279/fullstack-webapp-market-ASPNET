@@ -14,23 +14,26 @@ namespace EstrelaMarket.Controllers;
 public class UserController : Controller
 {
     private readonly DbMarketContext _context;
-    private readonly BCryptService _hashService;
+    private readonly IHashService _hashService;
+    private readonly ISearchService<User> _searchService;
 
-    public UserController(DbMarketContext context)
+    public UserController(DbMarketContext context, IHashService hashService, ISearchService<User> searchService)
     {
         _context = context;
-        _hashService = new BCryptService();
+        _hashService = hashService;
+        _searchService  = searchService;
     }
 
     // GET: User
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? search)
     {
-        var users = await _context.Users
-            .AsNoTracking()
-            .Include(u=>u.Orders)
-            .ToListAsync();
+        var model = new UserViewModel
+        {
+            Users = await _searchService.CustomSearchAsync(search),
+            Search = search
+        };
 
-        return View(users);
+        return View(model);
     }
 
     // GET: User/Details/5

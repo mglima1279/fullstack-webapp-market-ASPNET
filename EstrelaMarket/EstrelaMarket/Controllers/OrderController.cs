@@ -11,12 +11,12 @@ namespace EstrelaMarket.Controllers;
 public class OrderController : Controller
 {
     private readonly DbMarketContext _context;
-    private readonly IOrderService _orderService;
+    private readonly ISearchService<OrderDTO> _searchService;
 
-    public OrderController(DbMarketContext context, IOrderService orderService)
+    public OrderController(DbMarketContext context, ISearchService<OrderDTO> searchService)
     {
         _context = context;
-        _orderService = orderService;
+        _searchService = searchService;
     }
 
     // GET: Order
@@ -27,7 +27,7 @@ public class OrderController : Controller
         {
             Search = search,
 
-            Items = await _orderService.SearchOrdersAsync(search)
+            Items = await _searchService.CustomSearchAsync(search)
         };
 
         return View(model);
