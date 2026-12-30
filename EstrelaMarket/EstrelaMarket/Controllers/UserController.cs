@@ -25,12 +25,15 @@ public class UserController : Controller
     }
 
     // GET: User
-    public async Task<IActionResult> Index(string? search)
+    public async Task<IActionResult> Index(string? search, int page = 1)
     {
+        var result = await _searchService.CustomSearchAsync(search, page);
+
         var model = new UserViewModel
         {
-            Users = await _searchService.CustomSearchAsync(search),
-            Search = search
+            Search = search,
+            Users = result.Items,
+            Pagination = result.Pagination
         };
 
         return View(model);

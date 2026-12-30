@@ -1,26 +1,32 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using EstrelaMarket.Models;
+using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
 namespace EstrelaMarket.Controllers.Services;
 
 public static class SearchQuery
 {
-    public static async Task<List<TResult>> ExecuteAsync<TEntity, TResult>(
-        IQueryable<TEntity> query,
-        string? searchTerm,
-        Expression<Func<TEntity, bool>>? filter,
-        Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>> orderBy,
-        Expression<Func<TEntity, TResult>> selector,
-        int limit = 20)
+    public static async Task<PagedResult<TResult>> ExecuteAsync<TEntity, TResult>(
+    IQueryable<TEntity> query,
+    Expression<Func<TEntity, bool>>? filter,
+    Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>> orderBy,
+    Expression<Func<TEntity, TResult>> selector,
+    int page = 1,
+    int pageSize = 20)
     {
-        var term = searchTerm?.Trim() ?? string.Empty;
-
-        if (!string.IsNullOrEmpty(term) && filter != null)
+        if (filter != null)
             query = query.Where(filter);
 
-        return await orderBy(query)
+        var total = await query.CountAsync();
+        var info = new Pagination(1, pageSize, total);
+        info = info with { Page = Math.Clamp(page, 1, info.TotalPages) };
+
+        var items = await orderBy(query)
+            .Skip((info.Page - 1) * pageSize)
+            .Take(pageSize)
             .Select(selector)
-            .Take(limit)
             .ToListAsync();
+
+        return new PagedResult<TResult>(items, info);
     }
 }

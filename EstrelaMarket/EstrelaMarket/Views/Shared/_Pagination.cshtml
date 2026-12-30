@@ -1,0 +1,23 @@
+﻿@model EstrelaMarket.Models.Pagination
+@{
+    var search = Context.Request.Query["search"].ToString();
+}
+
+@if (Model.TotalPages > 1)
+{
+    <nav class="d-flex justify-content-center align-items-center gap-3 mt-3">
+        @if (Model.Page > 1)
+        {
+            <a asp-action="Index" asp-route-search="@search" asp-route-page="@(Model.Page - 1)"
+               class="btn btn-outline-primary btn-sm">Anterior</a>
+        }
+
+        <span class="text-muted small">Página @Model.Page de @Model.TotalPages</span>
+
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a asp-action="Index" asp-route-search="@search" asp-route-page="@(Model.Page + 1)"
+               class="btn btn-outline-primary btn-sm">Próxima</a>
+        }
+    </nav>
+}

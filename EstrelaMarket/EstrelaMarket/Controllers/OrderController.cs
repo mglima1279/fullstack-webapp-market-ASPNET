@@ -21,13 +21,15 @@ public class OrderController : Controller
 
     // GET: Order
     [HttpGet]
-    public async Task<IActionResult> Index(string? search)
+    public async Task<IActionResult> Index(string? search, int page)
     {
+        var result = await _searchService.CustomSearchAsync(search, page);
+
         var model = new OrderViewModel
         {
             Search = search,
-
-            Items = await _searchService.CustomSearchAsync(search)
+            Items = result.Items,
+            Pagination = result.Pagination
         };
 
         return View(model);
