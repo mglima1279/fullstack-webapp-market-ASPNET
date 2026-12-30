@@ -14,30 +14,33 @@ public class ProductService
         _context = context;
     }
 
-    public async Task<List<T>> CustomSearchAsync<T>(
-        string? searchTerm,
-        Expression<Func<Product, T>> selector,
-        int limit = 20)
+    public Task<PagedResult<T>> CustomSearchAsync<T>(
+    string? searchTerm,
+    Expression<Func<Product, T>> selector,
+    int page = 1,
+    int pageSize = 20,
+    bool onlyActive = false)
     {
         var term = searchTerm?.Trim() ?? string.Empty;
-
         var isNumeric = int.TryParse(term, out var searchId);
 
         var query = _context.Products.AsNoTracking();
 
-        if (!string.IsNullOrWhiteSpace(term))
-        {
-            query = query.Where(p =>
-                p.Name.Contains(term) ||
-                (isNumeric && p.Id.ToString().StartsWith(term)));
-        }
+        if (onlyActive)
+            query = query.Where(p => p.IsActive);
 
-        return await query
-            .OrderBy(p => isNumeric && p.Id == searchId ? 0 : 1)
-            .ThenBy(p => p.Name.StartsWith(term) ? 0 : 1)
-            .ThenBy(p => p.Name)
-            .Select(selector)
-            .Take(limit)
-            .ToListAsync();
+        return SearchQuery.ExecuteAsync(
+            query,
+            term == string.Empty ? null : p =>
+                p.Name.Contains(term) || (isNumeric && p.Id.ToString().StartsWith(term)),
+            q => q
+                .OrderByDescending(p => p.IsActive)
+                .ThenBy(p => isNumeric && p.Id == searchId ? 0 : 1)
+                .ThenBy(p => p.Name.StartsWith(term) ? 0 : 1)
+                .ThenBy(p => p.Name)
+                .ThenBy(p => p.Id),
+            selector,
+            page,
+            pageSize);
     }
 }

@@ -30,10 +30,10 @@ public class SaleController : Controller
         var model = new SaleViewModel
         {
             Search = search,
-            SearchItems = !string.IsNullOrWhiteSpace(search) ?
-                await _searchService.CustomSearchAsync(search, p => CartItemDTO.FromProduct(p)) :
-                [],
-
+            SearchItems = string.IsNullOrWhiteSpace(search)
+                ? []
+                : (await _searchService.CustomSearchAsync(search,
+                        p => CartItemDTO.FromProduct(p), onlyActive: true)).Items,
             Items = HttpContext.Session.GetObject<List<CartItemDTO>>("CartItems") ?? []
         };
 

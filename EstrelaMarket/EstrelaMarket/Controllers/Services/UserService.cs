@@ -1,9 +1,7 @@
 ﻿using EstrelaMarket.Models;
 using Microsoft.EntityFrameworkCore;
-using System.Linq.Expressions;
 
 namespace EstrelaMarket.Controllers.Services;
-
 
 public class UserService : ISearchService<User>
 {
@@ -14,34 +12,29 @@ public class UserService : ISearchService<User>
         _context = context;
     }
 
-    public async Task<List<User>> CustomSearchAsync(
-        string? searchTerm, int limit = 20)
+    public Task<PagedResult<User>> CustomSearchAsync(
+        string? searchTerm, int page = 1, int pageSize = 20)
     {
         var term = searchTerm?.Trim() ?? string.Empty;
         var isNumeric = int.TryParse(term, out var searchId);
 
         var query = _context.Users.AsNoTracking().Include(u => u.Orders);
 
-        return await SearchQuery.ExecuteAsync(
+        return SearchQuery.ExecuteAsync(
             query,
-            term,
-
-            string.IsNullOrEmpty(term) ? null : u =>
+            term == string.Empty ? null : u =>
                 u.Name.Contains(term) ||
                 u.Login.Contains(term) ||
                 (isNumeric && u.Id.ToString().StartsWith(term)),
-
             q => q
                 .OrderBy(u => isNumeric && u.Id == searchId ? 0 : 1)
-                .ThenByDescending(u=>u.IsActive)
+                .ThenByDescending(u => u.IsActive)
                 .ThenBy(u => u.Name.StartsWith(term) ? 0 : 1)
                 .ThenBy(u => u.Login.StartsWith(term) ? 0 : 1)
-                .ThenBy(u => u.Name),
-
+                .ThenBy(u => u.Name)
+                .ThenBy(u => u.Id),
             u => u,
-
-            limit
-        );
+            page,
+            pageSize);
     }
 }
-
