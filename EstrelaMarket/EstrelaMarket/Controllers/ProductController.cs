@@ -12,26 +12,22 @@ namespace EstrelaMarket.Controllers;
 public class ProductController : Controller
 {
     private readonly DbMarketContext _context;
-    private readonly IProductService _productService;
+    private readonly ProductService _searchService;
 
-    public ProductController(DbMarketContext context, IProductService productService)
+    public ProductController(DbMarketContext context, ProductService searchService)
     {
         _context = context;
-        _productService = productService;
+        _searchService = searchService;
     }
 
     // GET: Product
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? search)
     {
-        var query = _context.Products.AsNoTracking();
-
-        if (!User.IsInRole("Admin"))
-            query = query.Where(p => p.IsActive);
-
-        var products = await query
-            .OrderByDescending(p => p.IsActive)
-            .ThenBy(p => p.Name)
-            .Select(p => new ProductDetailsDTO
+        var model = new ProductViewModel
+        {
+            Search = search,
+            Products = await _searchService.CustomSearchAsync<ProductDetailsDTO>(search,
+            p => new ProductDetailsDTO
             {
                 Id = p.Id,
                 Name = p.Name,
@@ -41,9 +37,9 @@ public class ProductController : Controller
                 IsActive = p.IsActive,
                 Sales = p.OrderItems.Sum(oi => oi.Amount)
             })
-            .ToListAsync();
+        };
 
-        return View(products);
+        return View(model);
     }
 
     // GET: Product/Details/5
