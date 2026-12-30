@@ -1,0 +1,34 @@
+@model EstrelaMarket.Models.DTOs.ProductDetailsDTO
+@{
+    ViewData["Title"] = "Detalhes do produto";
+    var ptBR = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
+}
+
+<h1 class="h3 mb-3">@Model.Name</h1>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Descrição</dt>
+            <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Description) ? "Sem descrição" : Model.Description)</dd>
+
+            <dt class="col-sm-3">Preço</dt>
+            <dd class="col-sm-9">@Model.Price.ToString("C", ptBR)</dd>
+
+            <dt class="col-sm-3">Estoque</dt>
+            <dd class="col-sm-9">@Model.StockQuantity</dd>
+
+            <dt class="col-sm-3">Unidades vendidas</dt>
+            <dd class="col-sm-9">@Model.Sales</dd>
+
+            <dt class="col-sm-3">Está ativo</dt>
+            <dd class="col-sm-9">@(Model.IsActive ? "Sim" : "Não")</dd>
+
+            <dt class="col-sm-3">Último reabastecimento</dt>
+            <dd class="col-sm-9">@Model.LastRestockedAt.ToString("dd/MM/yyyy")</dd>
+        </dl>
+    </div>
+</div>
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
+<a asp-action="Index" class="btn btn-outline-secondary">Voltar</a>

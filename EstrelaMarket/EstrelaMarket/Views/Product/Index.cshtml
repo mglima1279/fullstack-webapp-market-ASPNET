@@ -1,0 +1,64 @@
+@model IEnumerable<EstrelaMarket.Models.DTOs.ProductDetailsDTO>
+@{
+    ViewData["Title"] = "Produtos";
+    var ptBR = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Produtos</h1>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Register" class="btn btn-primary">Novo produto</a>
+    }
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Nome</th>
+                <th>Preço</th>
+                <th>Estoque</th>
+                <th>Vendidos</th>
+                <th>Reabastecido em</th>
+                <th class="text-end">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var product in Model)
+            {
+                <tr>
+                    <td>@product.Id</td>
+                    <td>
+                        @product.Name
+                        @if (!product.IsActive)
+                        {
+                            <span class="badge bg-danger">Inativo</span>
+                        }
+                    </td>
+                    <td>@product.Price.ToString("C", ptBR)</td>
+                    <td>@product.StockQuantity</td>
+                    <td>@product.Sales</td>
+                    <td>@product.LastRestockedAt.ToString("dd/MM/yyyy")</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Details" asp-route-id="@product.Id" class="btn btn-sm btn-outline-secondary">Detalhes</a>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-action="Edit" asp-route-id="@product.Id" class="btn btn-sm btn-outline-primary">Editar</a>
+
+                            if (product.IsActive)
+                            {
+                                <a asp-action="Deactivate" asp-route-id="@product.Id" class="btn btn-sm btn-outline-danger">Desativar</a>
+                            }
+                            else
+                            {
+                                <a asp-action="Reactivate" asp-route-id="@product.Id" class="btn btn-sm btn-outline-success">Reativar</a>
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

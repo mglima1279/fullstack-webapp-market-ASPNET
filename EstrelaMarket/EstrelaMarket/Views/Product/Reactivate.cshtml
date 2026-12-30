@@ -1,0 +1,26 @@
+﻿@model EstrelaMarket.Models.DTOs.ProductDetailsDTO
+@{
+    ViewData["Title"] = "Reativar produto";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <h1 class="h3 mb-3">Reativar produto</h1>
+
+        <dl class="row">
+            <dt class="col-sm-4">Nome</dt>
+            <dd class="col-sm-8">@Model.Name</dd>
+
+            <dt class="col-sm-4">Estoque</dt>
+            <dd class="col-sm-8">@Model.StockQuantity</dd>
+
+            <dt class="col-sm-4">Unidades vendidas</dt>
+            <dd class="col-sm-8">@Model.Sales</dd>
+        </dl>
+
+        <form asp-action="Reactivate" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-success">Reativar</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Voltar</a>
+        </form>
+    </div>
+</div>
