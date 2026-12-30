@@ -1,4 +1,6 @@
-﻿using EstrelaMarket.Models.DTOs;
+﻿using EstrelaMarket.Models;
+using EstrelaMarket.Models.DTOs;
+using System.Linq.Expressions;
 
 namespace EstrelaMarket.Controllers.Services;
 

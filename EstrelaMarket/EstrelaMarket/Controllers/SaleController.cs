@@ -15,28 +15,25 @@ namespace EstrelaMarket.Controllers;
 public class SaleController : Controller
 {
     private readonly DbMarketContext _context;
-    private readonly IProductService _productService;
+    private readonly ProductService _searchService;
 
-    public SaleController(DbMarketContext context, IProductService productService)
+    public SaleController(DbMarketContext context, ProductService searchService)
     {
         _context = context;
-        _productService = productService;
+        _searchService = searchService;
     }
 
     // GET: Sale
     [HttpGet]
     public async Task<IActionResult> Index(string? search)
     {
-        var model = new SaleViewModel();
-
-        if (!string.IsNullOrWhiteSpace(search))
+        var model = new SaleViewModel
         {
-            model.Search = search;
+            SearchItems = await _searchService.CustomSearchAsync(search,
+                p => CartItemDTO.FromProduct(p)),
 
-            model.SearchItems = await _productService.SearchProductsAsync(search);
-        }
-
-        model.Items = HttpContext.Session.GetObject<List<CartItemDTO>>("CartItems") ?? [];
+            Items = HttpContext.Session.GetObject<List<CartItemDTO>>("CartItems") ?? []
+        };
 
         return View(model);
     }

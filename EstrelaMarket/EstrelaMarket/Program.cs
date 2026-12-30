@@ -10,7 +10,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddScoped<IHashService, BCryptService>();
-builder.Services.AddScoped<ISearchService<ProductDetailsDTO>, ProductService>();
 builder.Services.AddScoped<ISearchService<OrderDTO>, OrderService>();
 builder.Services.AddScoped<ISearchService<User>, UserService>();
 
