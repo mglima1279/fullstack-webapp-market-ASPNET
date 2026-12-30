@@ -6,5 +6,5 @@ namespace EstrelaMarket.Controllers.Services;
 
 public interface ISearchService<T>
 {
-    public Task<List<T>> CustomSearchAsync(string? searchTerm, int limit = 20);
+    Task<PagedResult<T>> CustomSearchAsync(string? searchTerm, int page = 1, int pageSize = 20);
 }

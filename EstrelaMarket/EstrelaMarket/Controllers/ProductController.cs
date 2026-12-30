@@ -21,12 +21,9 @@ public class ProductController : Controller
     }
 
     // GET: Product
-    public async Task<IActionResult> Index(string? search)
+    public async Task<IActionResult> Index(string? search, int page)
     {
-        var model = new ProductViewModel
-        {
-            Search = search,
-            Products = await _searchService.CustomSearchAsync<ProductDetailsDTO>(search,
+        var result = await _searchService.CustomSearchAsync(search,
             p => new ProductDetailsDTO
             {
                 Id = p.Id,
@@ -36,7 +33,16 @@ public class ProductController : Controller
                 LastRestockedAt = p.LastRestockedAt,
                 IsActive = p.IsActive,
                 Sales = p.OrderItems.Sum(oi => oi.Amount)
-            })
+            },
+            page,
+            onlyActive: !User.IsInRole("Admin"));
+
+        var model = new ProductViewModel
+        {
+            Search = search,
+            Products = result.Items,
+            Pagination = result.Pagination
+            
         };
 
         return View(model);

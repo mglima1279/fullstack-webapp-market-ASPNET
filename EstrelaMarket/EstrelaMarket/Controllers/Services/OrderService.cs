@@ -1,10 +1,8 @@
 ﻿using EstrelaMarket.Models;
 using EstrelaMarket.Models.DTOs;
 using Microsoft.EntityFrameworkCore;
-using System.Linq.Expressions;
 
 namespace EstrelaMarket.Controllers.Services;
-
 
 public class OrderService : ISearchService<OrderDTO>
 {
@@ -15,30 +13,27 @@ public class OrderService : ISearchService<OrderDTO>
         _context = context;
     }
 
-    public async Task<List<OrderDTO>> CustomSearchAsync(
-        string? searchTerm, int limit = 20)
+    public Task<PagedResult<OrderDTO>> CustomSearchAsync(
+        string? searchTerm, int page = 1, int pageSize = 20)
     {
         var term = searchTerm?.Trim() ?? string.Empty;
         var isNumeric = int.TryParse(term, out var searchId);
 
         var query = _context.Orders.AsNoTracking();
 
-        return await SearchQuery.ExecuteAsync(
+        return SearchQuery.ExecuteAsync(
             query,
-            term,
-
-            string.IsNullOrEmpty(term) ? null : o =>
+            term == string.Empty ? null : o =>
                 o.AuthorizingUser!.Name.Contains(term) ||
                 o.AuthorizingUser.Login.Contains(term) ||
                 (isNumeric && o.Id.ToString().StartsWith(term)),
-
             q => q
                 .OrderBy(o => isNumeric && o.Id == searchId ? 0 : 1)
                 .ThenBy(o => isNumeric && o.Id.ToString().StartsWith(term) ? 0 : 1)
                 .ThenBy(o => o.AuthorizingUser!.Name.StartsWith(term) ? 0 : 1)
                 .ThenBy(o => o.AuthorizingUser!.Login.StartsWith(term) ? 0 : 1)
-                .ThenByDescending(o => o.CreatedAt),
-
+                .ThenByDescending(o => o.CreatedAt)
+                .ThenByDescending(o => o.Id),
             o => new OrderDTO
             {
                 Id = o.Id,
@@ -47,8 +42,7 @@ public class OrderService : ISearchService<OrderDTO>
                 TotalAmount = o.TotalAmount,
                 OrderItems = o.OrderItems.ToList()
             },
-
-            limit
-        );
+            page,
+            pageSize);
     }
 }
