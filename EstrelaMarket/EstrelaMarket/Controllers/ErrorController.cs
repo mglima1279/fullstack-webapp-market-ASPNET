@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 using EstrelaMarket.Models;
 
-namespace app_bank.Controllers;
+namespace EstrelaMarket.Controllers;
 
 [AllowAnonymous]
 public class ErrorController : Controller

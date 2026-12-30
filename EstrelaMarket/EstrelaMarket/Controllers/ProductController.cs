@@ -204,12 +204,12 @@ public class ProductController : Controller
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeactivateConfirmed(int id)
     {
-        var existingUser = await _context.Products
+        var existingProduct = await _context.Products
             .FirstOrDefaultAsync(u => u.Id == id);
 
-        if (existingUser == null) return NotFound();
+        if (existingProduct == null) return NotFound();
 
-        existingUser.IsActive = false;
+        existingProduct.IsActive = false;
         await _context.SaveChangesAsync();
 
         return RedirectToAction("Index");
@@ -251,12 +251,12 @@ public class ProductController : Controller
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> ReactivateConfirmed(int id)
     {
-        var existingUser = await _context.Products
+        var existingProduct = await _context.Products
             .FirstOrDefaultAsync(u => u.Id == id);
 
-        if (existingUser == null) return NotFound();
+        if (existingProduct == null) return NotFound();
 
-        existingUser.IsActive = true;
+        existingProduct.IsActive = true;
         await _context.SaveChangesAsync();
 
         return RedirectToAction("Index");
