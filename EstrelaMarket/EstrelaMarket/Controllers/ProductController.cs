@@ -21,7 +21,7 @@ public class ProductController : Controller
     }
 
     // GET: Product
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? search)
     {
         var query = _context.Products.AsNoTracking();
 

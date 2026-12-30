@@ -1,5 +1,6 @@
 using EstrelaMarket.Controllers.Services;
 using EstrelaMarket.Models;
+using EstrelaMarket.Models.DTOs;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,8 +10,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddScoped<IHashService, BCryptService>();
-builder.Services.AddScoped<IProductService, ProductService>();
-builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<ISearchService<ProductDetailsDTO>, ProductService>();
+builder.Services.AddScoped<ISearchService<OrderDTO>, OrderService>();
+builder.Services.AddScoped<ISearchService<User>, UserService>();
 
 var connStr = builder.Configuration.GetConnectionString("Default");
 builder.Services.AddDbContext<DbMarketContext>(options =>

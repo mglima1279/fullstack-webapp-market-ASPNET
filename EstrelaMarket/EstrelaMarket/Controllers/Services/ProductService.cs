@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EstrelaMarket.Controllers.Services;
 
-public class ProductService : IProductService
+public class ProductService : ISearchService<CartItemDTO>
 {
     private readonly DbMarketContext _context;
     public ProductService(DbMarketContext context)
@@ -12,7 +12,7 @@ public class ProductService : IProductService
         _context = context;
     }
 
-    public async Task<List<CartItemDTO>> SearchProductsAsync(string? searchTerm, int limit = 20)
+    public async Task<List<CartItemDTO>> CustomSearchAsync(string? searchTerm, int limit = 20)
     {
         var term = searchTerm?.Trim() ?? string.Empty;
         var isNumeric = int.TryParse(term, out var searchId);

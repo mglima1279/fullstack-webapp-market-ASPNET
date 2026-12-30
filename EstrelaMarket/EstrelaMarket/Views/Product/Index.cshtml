@@ -1,4 +1,4 @@
-@model IEnumerable<EstrelaMarket.Models.DTOs.ProductDetailsDTO>
+@model EstrelaMarket.Models.ProductViewModel
 @{
     ViewData["Title"] = "Produtos";
     var ptBR = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
@@ -10,6 +10,37 @@
     {
         <a asp-action="Register" class="btn btn-primary">Novo produto</a>
     }
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+
+        <form asp-action="Index" method="get">
+            <label asp-for="Search" class="form-label fw-semibold">
+                Pesquisar pedidos
+            </label>
+
+            <div class="input-group">
+                <input asp-for="Search"
+                       class="form-control"
+                       placeholder="Digite o ID ou nome do produto..." />
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search me-1"></i>
+                    Pesquisar
+                </button>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Search))
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-lg me-1"></i>
+                        Limpar
+                    </a>
+                }
+            </div>
+        </form>
+
+    </div>
 </div>
 
 <div class="table-responsive">
@@ -26,7 +57,7 @@
             </tr>
         </thead>
         <tbody>
-            @foreach (var product in Model)
+            @foreach (var product in Model.Products)
             {
                 <tr>
                     <td>@product.Id</td>
