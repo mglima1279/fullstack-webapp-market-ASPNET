@@ -121,7 +121,9 @@ public class UserController : Controller
 
         if (existingUser == null) return NotFound();
 
-        if (existingUser.IsOwner && User.FindFirstValue(ClaimTypes.NameIdentifier) != id.ToString())
+        var loggedUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (existingUser.IsOwner && loggedUserId != id.ToString())
             return Forbid();
 
         if (await _context.Users.AnyAsync(u => u.Login == model.Username && u.Id != id))
@@ -132,7 +134,7 @@ public class UserController : Controller
 
         existingUser.Name = model.Name;
         existingUser.Login = model.Username;
-        existingUser.IsAdmin = model.IsAdmin;
+        existingUser.IsAdmin = existingUser.IsOwner ? true : model.IsAdmin;
         existingUser.UpdatedAt = DateOnly.FromDateTime(DateTime.UtcNow);
 
         if (!string.IsNullOrEmpty(model.Password))
